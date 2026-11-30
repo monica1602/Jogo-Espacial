@@ -356,7 +356,7 @@ export function* simulacao(p, { seed = 1, semEventos = false } = {}) {
     const dvMes = (o.dvAno + est.dvExtraAno) / 12;
     if (dvMes > 0.0001) {
       dvRest -= dvMes;
-      if (dvRest < 0) { est.fim = 'propelente'; L(`Mês ${mes + 1}`, 'Acabou o propelente para manter a órbita. A missão terminou antes do previsto.', 'ruim'); break; }
+      if (dvRest < -1e-9) { est.fim = 'propelente'; L(`Mês ${mes + 1}`, 'Acabou o propelente para manter a órbita. A missão terminou antes do previsto.', 'ruim'); break; }
     }
 
     // energia do mês
