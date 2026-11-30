@@ -277,6 +277,7 @@ export function* simulacao(p, { seed = 1, semEventos = false } = {}) {
   // 3. cruzeiro e inserção
   let dvRest = av.propulsao.dvCarregado;
   if (o.dvInsercao > 0.01) {
+    if (p.propulsao === 'ionica' && av.bloqueios.some(x => x.area === 'Propulsão')) { est.fim = 'insercao'; L('Inserção', 'O motor iônico não recebeu energia suficiente para a manobra: a espaçonave não entrou em órbita.', 'ruim'); return resultado(); }
     if (!prop.isp) { est.fim = 'insercao'; L('Inserção', 'Sem propulsão, a espaçonave não conseguiu frear para entrar em órbita e passou direto.', 'ruim'); return resultado(); }
     const dvReal = o.dvInsercao * (1 + (semEventos ? 0.03 : r() * 0.08));
     dvRest -= dvReal;
