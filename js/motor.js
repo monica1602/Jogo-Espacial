@@ -374,7 +374,7 @@ export function* simulacao(p, { seed = 1, semEventos = false } = {}) {
     const necBat = Math.max(0, av.energia.potBus + potInstr * fatorEnergia - R) * o.eclipseH / 0.9;
     let fatorBateria = 1;
     if (o.eclipseFrac > 0) {
-      if (av.energia.potBus * o.eclipseH > est.bateriaWh * 0.8) { est.fim = 'bateria'; L(`Mês ${mes + 1}`, 'A bateria não sustenta nem os sistemas básicos durante o eclipse. A espaçonave desligou.', 'ruim'); break; }
+      if (Math.max(0, av.energia.potBus - R) * o.eclipseH > est.bateriaWh * 0.8) { est.fim = 'bateria'; L(`Mês ${mes + 1}`, 'A bateria não sustenta nem os sistemas básicos durante o eclipse. A espaçonave desligou.', 'ruim'); break; }
       if (est.eclipseDesligado || necBat > est.bateriaWh * av.energia.dod * 1.2) {
         fatorBateria = 1 - o.eclipseFrac;
         if (!est.avisoBat) { est.avisoBat = true; L(`Mês ${mes + 1}`, `Bateria pequena para o eclipse: instrumentos desligados no escuro (−${Math.round(o.eclipseFrac * 100)}% de ciência).`, 'ruim'); }
