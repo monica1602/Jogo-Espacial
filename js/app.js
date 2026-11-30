@@ -32,7 +32,27 @@ const E = {
 function guardar() {
   localStorage.setItem('arquiteto-missoes', JSON.stringify({ p: E.p, modo: E.modo, papel: E.papel, aprovacoes: [...E.aprovacoes], papeisAtivos: [...E.papeisAtivos], historico: E.historico }));
 }
-try { if (location.hash.startsWith('#p=')) { E.p = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3))))); E.etapa = 'nave'; } } catch { /* link inválido */ }
+function sanitizar(q) {
+  const ok = (v, cat, pad) => (typeof v === 'string' && Object.hasOwn(cat, v) ? v : pad);
+  const num = (v, min, max, pad) => (Number.isFinite(+v) ? Math.min(max, Math.max(min, +v)) : pad);
+  const cen = ok(q?.cenario, CENARIOS, 'terra'); const c = CENARIOS[cen]; const p = projetoVazio(cen, ok(q?.nivel, NIVEIS, 'iniciante'));
+  p.orbita = ok(q?.orbita, c.orbitas, p.orbita);
+  const ids = new Set(c.objetivos.map((o) => o.id));
+  p.objetivos = [...new Set([...p.objetivos, ...(Array.isArray(q?.objetivos) ? q.objetivos.filter((x) => ids.has(x)) : [])])];
+  p.barramento = ok(q?.barramento, BARRAMENTOS, p.barramento);
+  p.instrumentos = {};
+  for (const k of Object.keys(q?.instrumentos || {})) if (Object.hasOwn(INSTRUMENTOS, k)) p.instrumentos[k] = { ciclo: num(q.instrumentos[k]?.ciclo, 0.05, 1, 0.5) };
+  p.painel = { tec: ok(q?.painel?.tec, PAINEIS, 'gaas'), area: num(q?.painel?.area, 0, 80, p.painel.area) };
+  p.rtg = Math.round(num(q?.rtg, 0, 3, 0)); p.bateriaWh = num(q?.bateriaWh, 50, 8000, p.bateriaWh);
+  p.banda = ok(q?.banda, BANDAS, p.banda); p.antenaD = num(q?.antenaD, 0.1, 4, p.antenaD); p.txW = num(q?.txW, 1, 200, p.txW);
+  p.armazenamentoGb = num(q?.armazenamentoGb, 8, 16000, p.armazenamentoGb);
+  p.propulsao = ok(q?.propulsao, PROPULSOES, p.propulsao); p.margemDv = num(q?.margemDv, 0, 0.6, p.margemDv);
+  p.redundancia = q?.redundancia === true; p.blindagem = Math.round(num(q?.blindagem, 0, 2, 0)); p.reserva = num(q?.reserva, 0, 0.4, p.reserva);
+  p.lancador = ok(q?.lancador, LANCADORES, p.lancador); p.duracaoAnos = Math.round(num(q?.duracaoAnos, 1, 10, p.duracaoAnos));
+  return p;
+}
+E.p = sanitizar(E.p); E.historico = E.historico.map((h) => ({ ...h, p: sanitizar(h.p) }));
+try { if (location.hash.startsWith('#p=')) { E.p = sanitizar(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))); E.etapa = 'nave'; } } catch { /* link inválido */ }
 
 // ---------- navegação ----------
 function ir(etapa) {
@@ -77,8 +97,8 @@ function controles(raiz) {
 const fmtCampo = (c, v) => ({ 'painel.area': `${n1(v)} m²`, bateriaWh: `${n0(v)} Wh`, antenaD: `${n1(v)} m`, txW: `${n0(v)} W`, armazenamentoGb: fmtGb(v), margemDv: pct(v), reserva: pct(v), duracaoAnos: `${v} anos`, blindagem: ['nenhuma', 'leve', 'pesada'][v], rtg: `${v} RTG` })[c] ?? (typeof v === 'number' && v <= 1 ? pct(v) : v);
 function slider(campo, nome, min, max, passo, valor, extra = '') {
   const id = `c-${campo.replace(/\W/g, '-')}`;
-  return `<label for="${id}">${nome} <output class="valor" for="${id}">${fmtCampo(campo, valor)}</output></label>
-    <input type="range" id="${id}" data-campo="${campo}" min="${min}" max="${max}" step="${passo}" value="${valor}" ${extra}>`;
+  return `<label for="${id}">${nome} <output class="valor" for="${id}">${esc(fmtCampo(campo, valor))}</output></label>
+    <input type="range" id="${id}" data-campo="${campo}" min="${min}" max="${max}" step="${passo}" value="${+valor}" ${extra}>`;
 }
 function seletor(campo, nome, opcoes, valor, extra = '') {
   return `<label>${nome}<select data-campo="${campo}" ${extra}>${Object.entries(opcoes).map(([k, o]) => `<option value="${k}" ${k === valor ? 'selected' : ''}>${esc(o.nome)}</option>`).join('')}</select></label>`;
