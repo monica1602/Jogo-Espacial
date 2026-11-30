@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquiteto de Missões — Laboratório de Engenharia Espacial</title>
+<meta name="description" content="Jogo educativo de projeto de missões espaciais: construa a espaçonave, equilibre massa, energia, dados, orçamento e risco, e simule a missão.">
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛰️</text></svg>">
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="marca" data-ir="inicio" role="link" tabindex="0" aria-label="Início">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="24" y="24" width="16" height="16" rx="2" fill="currentColor"/><rect x="2" y="27" width="18" height="10" fill="#4cc9f0"/><rect x="44" y="27" width="18" height="10" fill="#4cc9f0"/><path d="M32 24 V12 M24 8 Q32 18 40 8" stroke="#e8ecff" stroke-width="3" fill="none"/></svg>
+    <div><strong>Arquiteto de Missões</strong><span>Laboratório de Engenharia Espacial</span></div>
+  </div>
+  <nav aria-label="Etapas do projeto"><div class="passos" id="passos"></div></nav>
+  <span class="papel-atual oculto" id="papelAtual"></span>
+</header>
+<main id="conteudo">
+  <div class="layout" id="layout">
+    <div id="etapas">
+      <section class="etapa" data-etapa="inicio" aria-labelledby="t-inicio"></section>
+      <section class="etapa" data-etapa="missao" aria-labelledby="t-missao"></section>
+      <section class="etapa" data-etapa="objetivos" aria-labelledby="t-objetivos"></section>
+      <section class="etapa" data-etapa="nave" aria-labelledby="t-nave"></section>
+      <section class="etapa" data-etapa="lancamento" aria-labelledby="t-lancamento"></section>
+      <section class="etapa" data-etapa="lab" aria-labelledby="t-lab"></section>
+      <section class="etapa" data-etapa="simulacao" aria-labelledby="t-simulacao"></section>
+      <section class="etapa" data-etapa="resultado" aria-labelledby="t-resultado"></section>
+      <section class="etapa" data-etapa="fontes" aria-labelledby="t-fontes"></section>
+    </div>
+    <aside id="painel" aria-label="Painel de recursos da missão"></aside>
+  </div>
+</main>
+<dialog id="dlgEvento" aria-labelledby="dlgTitulo"></dialog>
+<footer>Protótipo educacional inspirado no desafio <a href="https://www.spaceappschallenge.org/2026/challenges/space-mission-design-game/" target="_blank" rel="noopener">NASA Space Apps 2026 — Space Mission Design Game</a>. Não é um produto oficial da NASA. Veja a aba <a href="#fontes" data-ir="fontes">Fontes</a> para saber quais valores são reais, simplificados ou de jogo.</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
