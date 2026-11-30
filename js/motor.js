@@ -323,7 +323,7 @@ export function* simulacao(p, { seed = 1, semEventos = false } = {}) {
         } else if (id === 'bateria') {
           est.bateriaWh *= 0.75;
           if (dec === 'reduzir') { est.eclipseDesligado = true; txt = 'Instrumentos passam a desligar durante os eclipses.'; res = o.eclipseFrac ? 'neutro' : 'bom'; }
-          else if (est.bateriaWh < av.energia.bateriaNec && r() < 0.5) { fimMes = 'bateria'; txt = 'A bateria enfraquecida não aguentou um eclipse: a espaçonave desligou e não voltou.'; res = 'ruim'; }
+          else if (o.eclipseFrac > 0 && est.bateriaWh < av.energia.bateriaNec && r() < 0.5) { fimMes = 'bateria'; txt = 'A bateria enfraquecida não aguentou um eclipse: a espaçonave desligou e não voltou.'; res = 'ruim'; }
           else { txt = 'A bateria aguentou a operação normal.'; res = 'bom'; }
         } else if (id === 'dsn_conflito') {
           if (dec === 'comprimir') { creditoMes *= 0.85; txt = 'Dados comprimidos com perdas para caber no tempo de antena.'; res = 'neutro'; }
