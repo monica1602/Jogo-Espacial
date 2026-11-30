@@ -291,7 +291,7 @@ export function* simulacao(p, { seed = 1, semEventos = false } = {}) {
   const inst = () => listaInstr(p).filter(i => est.instrumentosAtivos.includes(i.id));
   const rf = radFator(o, p);
   const listaEventos = ['tempestade_solar', 'roda_reacao', 'bateria', 'dsn_conflito', 'micrometeoroide', 'software', ...c.eventosExtras];
-  let armazenado = 0;
+  let armazenado = 0; const buffer = {};
   for (let mes = 0; mes < meses; mes++) {
     est.mes = mes;
     const d = dist[mes];
@@ -395,8 +395,15 @@ export function* simulacao(p, { seed = 1, semEventos = false } = {}) {
     if (sobra > p.armazenamentoGb) { perdido = sobra - p.armazenamentoGb; sobra = p.armazenamentoGb; }
     armazenado = sobra;
     const fracEnviada = disponivel > 0 ? enviado / disponivel : 1;
+    const fracGuardada = disponivel - enviado > 0 ? sobra / (disponivel - enviado) : 0;
     const somaTaxa = ativos.reduce((s, i) => s + i.taxa * i.ciclo, 0) || 1;
-    for (const i of ativos) for (const f of i.funcoes) entregue[f] = (entregue[f] || 0) + gerado * (i.taxa * i.ciclo / somaTaxa) * fracEnviada * creditoMes;
+    const novo = {};
+    for (const i of ativos) for (const f of i.funcoes) novo[f] = (novo[f] || 0) + gerado * (i.taxa * i.ciclo / somaTaxa) * creditoMes;
+    for (const f of new Set([...Object.keys(buffer), ...Object.keys(novo)])) {
+      const tot = (buffer[f] || 0) + (novo[f] || 0);
+      entregue[f] = (entregue[f] || 0) + tot * fracEnviada;
+      buffer[f] = tot * (1 - fracEnviada) * fracGuardada;
+    }
     serie.push({ mes, distKm: d.distKm, distSol: d.distSol, potencia: solar + R, fatorEnergia, fatorBateria, taxaMbps: taxa, gerado, enviado, perdido, armazenado, dvRest, conj, ciencia: cienciaFinal().objetivos.reduce((s, x) => s + x.qFinal * x.peso, 0) });
     if (perdido > 0 && !est.avisoPerda) { est.avisoPerda = true; L(`Mês ${mes + 1}`, `A memória de bordo encheu: ${fmtGb(perdido)} de dados foram descartados.`, 'ruim'); }
     yield { tipo: 'mes', mes, ponto: serie[serie.length - 1] };
