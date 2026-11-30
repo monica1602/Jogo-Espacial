@@ -378,7 +378,8 @@ render.simulacao = () => {
 };
 function iniciarSim() {
   const seed = Math.floor(Math.random() * 1e9);
-  const g = simulacao(E.p, { seed, semEventos: $('#semEv').checked });
+  const projeto = clonar(E.p);
+  const g = simulacao(projeto, { seed, semEventos: $('#semEv').checked });
   E.decisoes = []; let mostrados = 0; const tel = [];
   const pesoTotal = avaliar(E.p).cenario.objetivos.reduce((x, o) => x + o.peso, 0);
   $('#btnSim').disabled = true; $('#log').innerHTML = ''; $('#btnRes').classList.add('oculto');
@@ -389,7 +390,7 @@ function iniciarSim() {
     let x = g.next(resp);
     while (!x.done && x.value.tipo === 'fase') { fase(x.value.fase); x = g.next(); }
     if (x.done) {
-      simAtual = x.value; fluxoLog(simAtual.log); fase('Fim', !!simAtual.est.fim);
+      simAtual = x.value; simAtual.projeto = projeto; fluxoLog(simAtual.log); fase('Fim', !!simAtual.est.fim);
       if (!simAtual.est.fim) $$('#fases span').forEach((el) => el.className = 'feito');
       $('#btnSim').disabled = false; $('#btnSim').textContent = '↻ Simular de novo';
       $('#btnRes').classList.remove('oculto'); $('#btnRes').focus(); return;
@@ -444,7 +445,8 @@ render.resultado = () => {
   ${E.historico.length ? `<div class="cartao"><h3>Comparar estratégias</h3><table><thead><tr><th>#</th><th>Missão</th><th>Nota</th><th>Massa</th><th>Custo</th><th>Energia EOL</th><th>Dados</th><th>Risco</th><th></th></tr></thead><tbody>
     ${E.historico.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.nome)}</td><td><b>${h.total}</b></td><td>${n0(h.massa)} kg</td><td>${n0(h.custo)} M$</td><td>${pct(h.energia)}</td><td>${pct(h.dados)}</td><td>${pct(h.risco)}</td><td><button data-carregar="${i}">carregar</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
   $('#btnSalvar').onclick = (e) => {
-    E.historico.push({ nome: `${a.cenario.icone} ${BARRAMENTOS[E.p.barramento].nome}, ${Object.keys(E.p.instrumentos).length} instr.`, total: pt.total, massa: a.massa.total, custo: pt.custoFinal, energia: a.energia.margemEOL, dados: a.dados.retorno, risco: a.risco.probPerda, p: clonar(E.p) });
+    const q = simAtual.projeto;
+    E.historico.push({ nome: `${a.cenario.icone} ${BARRAMENTOS[q.barramento].nome}, ${Object.keys(q.instrumentos).length} instr.`, total: pt.total, massa: a.massa.total, custo: pt.custoFinal, energia: a.energia.margemEOL, dados: a.dados.retorno, risco: a.risco.probPerda, p: clonar(q) });
     E.historico = E.historico.slice(-8); guardar(); render.resultado(); e.target?.blur?.();
   };
   $$('[data-carregar]', s).forEach((b) => b.onclick = () => { E.p = clonar(E.historico[+b.dataset.carregar].p); guardar(); ir('nave'); });
