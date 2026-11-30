@@ -296,7 +296,7 @@ export function* simulacao(p, { seed = 1, semEventos = false } = {}) {
   for (let mes = 0; mes < meses; mes++) {
     est.mes = mes;
     const d = dist[mes];
-    let creditoMes = 1, contatoFator = 1, fimMes = null;
+    let creditoMes = 1, creditoDown = 1, contatoFator = 1, fimMes = null;
     // eventos
     if (!semEventos) {
       const ordem = listaEventos.slice().sort(() => r() - 0.5);
@@ -326,7 +326,7 @@ export function* simulacao(p, { seed = 1, semEventos = false } = {}) {
           else if (o.eclipseFrac > 0 && est.bateriaWh < av.energia.bateriaNec && r() < 0.5) { fimMes = 'bateria'; txt = 'A bateria enfraquecida não aguentou um eclipse: a espaçonave desligou e não voltou.'; res = 'ruim'; }
           else { txt = 'A bateria aguentou a operação normal.'; res = 'bom'; }
         } else if (id === 'dsn_conflito') {
-          if (dec === 'comprimir') { creditoMes *= 0.85; txt = 'Dados comprimidos com perdas para caber no tempo de antena.'; res = 'neutro'; }
+          if (dec === 'comprimir') { creditoDown *= 0.85; txt = 'Dados comprimidos com perdas para caber no tempo de antena.'; res = 'neutro'; }
           else { contatoFator = 0.5; txt = 'Dados guardados a bordo até a próxima oportunidade.'; res = 'neutro'; }
         } else if (id === 'micrometeoroide') { est.fatorSolar *= 0.92; txt = 'O painel perdeu 8% da geração.'; res = 'neutro'; }
         else if (id === 'software') {
@@ -402,7 +402,7 @@ export function* simulacao(p, { seed = 1, semEventos = false } = {}) {
     for (const i of ativos) for (const f of i.funcoes) novo[f] = (novo[f] || 0) + gerado * (i.taxa * i.ciclo / somaTaxa) * creditoMes;
     for (const f of new Set([...Object.keys(buffer), ...Object.keys(novo)])) {
       const tot = (buffer[f] || 0) + (novo[f] || 0);
-      entregue[f] = (entregue[f] || 0) + tot * fracEnviada;
+      entregue[f] = (entregue[f] || 0) + tot * fracEnviada * creditoDown;
       buffer[f] = tot * (1 - fracEnviada) * fracGuardada;
     }
     serie.push({ mes, distKm: d.distKm, distSol: d.distSol, potencia: solar + R, fatorEnergia, fatorBateria, taxaMbps: taxa, gerado, enviado, perdido, armazenado, dvRest, conj, ciencia: cienciaFinal().objetivos.reduce((s, x) => s + x.qFinal * x.peso, 0) });
